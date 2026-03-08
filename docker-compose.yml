@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  api:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./package.json:/app/package.json:ro
+      - ./package-lock.json:/app/package-lock.json:ro
+      - ./tsconfig.json:/app/tsconfig.json:ro
+      - ./src:/app/src:ro
+      - ./api:/app/api:ro
+      - ./redocly.yaml:/app/redocly.yaml:ro
+      - node_modules:/app/node_modules
+    ports:
+      - "3000:3000"
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+
+  docs:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./package.json:/app/package.json:ro
+      - ./package-lock.json:/app/package-lock.json:ro
+      - ./redocly.yaml:/app/redocly.yaml:ro
+      - ./api:/app/api:ro
+      - ./docs:/app/docs
+      - node_modules:/app/node_modules
+    ports:
+      - "8080:8080"
+    command: npm run docs:serve
+
+volumes:
+  node_modules:

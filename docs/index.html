@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redocly + OpenAPI Example</title>
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a2027;
+            --bg-card: #242d35;
+            --text-primary: #f7f9fa;
+            --text-secondary: #8b98a5;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.3);
+            --border: #38444d;
+            --font-display: 'Clash Display', sans-serif;
+            --font-body: 'Satoshi', sans-serif;
+            --title-size: clamp(2rem, 6vw, 4.5rem);
+            --h2-size: clamp(1.5rem, 4vw, 2.5rem);
+            --h3-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            --body-size: clamp(0.8rem, 1.3vw, 1.1rem);
+            --slide-padding: clamp(1.5rem, 5vw, 4rem);
+            --content-gap: clamp(1rem, 2vw, 2rem);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.7s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+            height: 100%;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            padding: var(--slide-padding);
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+        }
+
+        .accent {
+            color: var(--accent);
+        }
+
+        .gradient-bg {
+            background:
+                radial-gradient(ellipse at 20% 80%, rgba(0, 212, 170, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(0, 180, 216, 0.1) 0%, transparent 50%),
+                var(--bg-primary);
+        }
+
+        .grid-bg {
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: var(--title-size);
+            font-weight: 600;
+            line-height: 1.1;
+            margin-bottom: var(--content-gap);
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: var(--h2-size);
+            font-weight: 600;
+            margin-bottom: var(--content-gap);
+        }
+
+        h3 {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+        }
+
+        p, li {
+            font-size: var(--body-size);
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2vw, 1.4rem);
+            color: var(--text-secondary);
+            max-width: 600px;
+        }
+
+        .tagline {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            background: rgba(0, 212, 170, 0.1);
+            border: 1px solid rgba(0, 212, 170, 0.3);
+            border-radius: 50px;
+            font-size: var(--body-size);
+            color: var(--accent);
+            margin-bottom: var(--content-gap);
+        }
+
+        ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        ul li {
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        ul li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        .code-block {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: clamp(0.7rem, 1.1vw, 0.9rem);
+            overflow-x: auto;
+            margin: 0.5rem 0;
+        }
+
+        .code-block .comment {
+            color: #6a737d;
+        }
+
+        .code-block .cmd {
+            color: var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.5rem 0;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: var(--body-size);
+        }
+
+        th {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        td code {
+            background: var(--bg-card);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'SF Mono', monospace;
+            font-size: 0.85em;
+            color: var(--accent);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--content-gap);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(0, 212, 170, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .structure-tree {
+            font-family: 'SF Mono', monospace;
+            font-size: clamp(0.65rem, 1vw, 0.85rem);
+            line-height: 1.8;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .structure-tree .folder {
+            color: var(--accent);
+        }
+
+        .structure-tree .file {
+            color: var(--text-secondary);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal:nth-child(1) { transition-delay: 0.1s; }
+        .reveal:nth-child(2) { transition-delay: 0.2s; }
+        .reveal:nth-child(3) { transition-delay: 0.3s; }
+        .reveal:nth-child(4) { transition-delay: 0.4s; }
+        .reveal:nth-child(5) { transition-delay: 0.5s; }
+        .reveal:nth-child(6) { transition-delay: 0.6s; }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--accent);
+            width: 0%;
+            z-index: 1000;
+            transition: width 0.3s;
+        }
+
+        .nav-dots {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        @media (max-width: 768px) {
+            .nav-dots {
+                right: 10px;
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal {
+                transition: opacity 0.3s ease;
+                transform: none;
+            }
+            html {
+                scroll-behavior: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    <nav class="nav-dots" id="navDots"></nav>
+
+    <section class="slide gradient-bg grid-bg">
+        <div class="slide-content">
+            <span class="tagline reveal">API Documentation</span>
+            <h1 class="reveal">Redocly + <span class="accent">OpenAPI</span></h1>
+            <p class="subtitle reveal">美しいAPIドキュメントをRedoclyとOpenAPI仕様で生成する方法を示すプロジェクト</p>
+        </div>
+    </section>
+
+    <section class="slide gradient-bg">
+        <div class="slide-content">
+            <h2 class="reveal">機能 <span class="accent">Features</span></h2>
+            <div class="grid-2">
+                <div class="card reveal">
+                    <div class="card-icon">📋</div>
+                    <h3>OpenAPI 3.0</h3>
+                    <p>API定義にOpenAPI 3.0仕様を使用</p>
+                </div>
+                <div class="card reveal">
+                    <div class="card-icon">📚</div>
+                    <h3>Redocly</h3>
+                    <p>美しいドキュメントを生成</p>
+                </div>
+                <div class="card reveal">
+                    <div class="card-icon">🚀</div>
+                    <h3>Express.js</h3>
+                    <p>統合ドキュメント付きのAPIサーバー</p>
+                </div>
+                <div class="card reveal">
+                    <div class="card-icon">🐳</div>
+                    <h3>Docker Compose</h3>
+                    <p>ボリュームマウントで簡単セットアップ</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide gradient-bg">
+        <div class="slide-content">
+            <h2 class="reveal">クイックスタート <span class="accent">Docker Compose</span></h2>
+            <p class="reveal" style="margin-bottom: 1rem;">推奨される方法で簡単にはじめましょう</p>
+            <div class="code-block reveal">
+                <span class="comment"># APIサーバーとドキュメントサーバーを起動</span><br>
+                <span class="cmd">docker-compose up</span><br><br>
+                <span class="comment"># APIサーバーのみ起動</span><br>
+                <span class="cmd">docker-compose up api</span><br><br>
+                <span class="comment"># ドキュメントサーバーのみ起動</span><br>
+                <span class="cmd">docker-compose up docs</span>
+            </div>
+            <p class="reveal" style="margin-top: 1.5rem;">ドキュメントへのアクセス: <code style="color: var(--accent);">http://localhost:8080</code></p>
+        </div>
+    </section>
+
+    <section class="slide gradient-bg">
+        <div class="slide-content">
+            <h2 class="reveal">ローカル開発 <span class="accent">Local Development</span></h2>
+            <div class="code-block reveal">
+                <span class="comment"># 依存関係をインストール</span><br>
+                <span class="cmd">npm install</span><br><br>
+                <span class="comment"># APIサーバーを起動</span><br>
+                <span class="cmd">npm run dev</span><br><br>
+                <span class="comment"># ドキュメントを生成</span><br>
+                <span class="cmd">npm run docs:build</span><br><br>
+                <span class="comment"># ドキュメントをプレビュー</span><br>
+                <span class="cmd">npm run docs:serve</span><br><br>
+                <span class="comment"># OpenAPI specを検証</span><br>
+                <span class="cmd">npm run docs:lint</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide gradient-bg">
+        <div class="slide-content">
+            <h2 class="reveal">エンドポイント <span class="accent">Endpoints</span></h2>
+            <table class="reveal">
+                <thead>
+                    <tr>
+                        <th>エンドポイント</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>http://localhost:3000/api/v1/users</code></td>
+                        <td>ユーザーAPI</td>
+                    </tr>
+                    <tr>
+                        <td><code>http://localhost:3000/api/v1/products</code></td>
+                        <td>商品API</td>
+                    </tr>
+                    <tr>
+                        <td><code>http://localhost:3000/api-docs</code></td>
+                        <td>Redocドキュメント</td>
+                    </tr>
+                    <tr>
+                        <td><code>http://localhost:3000/openapi.yaml</code></td>
+                        <td>OpenAPI仕様ファイル</td>
+                    </tr>
+                    <tr>
+                        <td><code>http://localhost:8080/redoc-static.html</code></td>
+                        <td>静的ドキュメント（ビルド後）</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="slide gradient-bg">
+        <div class="slide-content">
+            <h2 class="reveal">プロジェクト構成 <span class="accent">Structure</span></h2>
+            <div class="structure-tree reveal">
+<span class="folder">redocly-openapi-example/</span>
+├── <span class="folder">api/</span>
+│   └── <span class="file">openapi.yaml</span>      <span style="color: #6a737d;"># OpenAPI仕様</span>
+├── <span class="folder">src/</span>
+│   └── <span class="file">index.ts</span>          <span style="color: #6a737d;"># Expressサーバー</span>
+├── <span class="folder">docs/</span>                   <span style="color: #6a737d;"># 生成されたドキュメント</span>
+├── <span class="file">docker-compose.yml</span>
+├── <span class="file">package.json</span>
+├── <span class="file">tsconfig.json</span>
+└── <span class="file">redocly.yaml</span>           <span style="color: #6a737d;"># Redocly設定</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide gradient-bg">
+        <div class="slide-content">
+            <h2 class="reveal">コマンド <span class="accent">Commands</span></h2>
+            <table class="reveal">
+                <thead>
+                    <tr>
+                        <th>コマンド</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>npm run dev</code></td>
+                        <td>開発サーバーを起動</td>
+                    </tr>
+                    <tr>
+                        <td><code>npm run docs:lint</code></td>
+                        <td>OpenAPI specを検証</td>
+                    </tr>
+                    <tr>
+                        <td><code>npm run docs:build</code></td>
+                        <td>静的HTMLドキュメントを生成</td>
+                    </tr>
+                    <tr>
+                        <td><code>npm run docs:serve</code></td>
+                        <td>ドキュメントをプレビュー</td>
+                    </tr>
+                    <tr>
+                        <td><code>npm run docs:bundle</code></td>
+                        <td>OpenAPI specをバンドル</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="slide gradient-bg grid-bg">
+        <div class="slide-content" style="text-align: center;">
+            <h1 class="reveal">はじめましょう</h1>
+            <p class="subtitle reveal" style="margin: 0 auto;">美しいAPIドキュメントを数分で作成</p>
+            <div class="reveal" style="margin-top: 2rem;">
+                <code style="color: var(--accent); font-size: 1.1rem;">docker-compose up</code>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.progressBar = document.getElementById('progressBar');
+                this.navDots = document.getElementById('navDots');
+                this.currentSlide = 0;
+                this.ticking = false;
+                
+                this.init();
+            }
+
+            init() {
+                this.createNavDots();
+                this.bindEvents();
+                this.updateSlide();
+                this.observeSlides();
+            }
+
+            createNavDots() {
+                this.slides.forEach((_, index) => {
+                    const dot = document.createElement('div');
+                    dot.className = 'nav-dot';
+                    dot.addEventListener('click', () => this.goToSlide(index));
+                    this.navDots.appendChild(dot);
+                });
+            }
+
+            bindEvents() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+                        e.preventDefault();
+                        this.nextSlide();
+                    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        this.prevSlide();
+                    }
+                });
+
+                document.addEventListener('wheel', (e) => {
+                    if (!this.ticking) {
+                        this.ticking = true;
+                        if (e.deltaY > 0) {
+                            this.nextSlide();
+                        } else {
+                            this.prevSlide();
+                        }
+                        setTimeout(() => this.ticking = false, 500);
+                    }
+                }, { passive: true });
+
+                let touchStartY = 0;
+                document.addEventListener('touchstart', (e) => {
+                    touchStartY = e.touches[0].clientY;
+                }, { passive: true });
+
+                document.addEventListener('touchend', (e) => {
+                    const touchEndY = e.changedTouches[0].clientY;
+                    const diff = touchStartY - touchEndY;
+                    if (Math.abs(diff) > 50) {
+                        if (diff > 0) this.nextSlide();
+                        else this.prevSlide();
+                    }
+                }, { passive: true });
+            }
+
+            nextSlide() {
+                if (this.currentSlide < this.slides.length - 1) {
+                    this.goToSlide(this.currentSlide + 1);
+                }
+            }
+
+            prevSlide() {
+                if (this.currentSlide > 0) {
+                    this.goToSlide(this.currentSlide - 1);
+                }
+            }
+
+            goToSlide(index) {
+                this.slides[index].scrollIntoView({ behavior: 'smooth' });
+            }
+
+            updateSlide() {
+                const scrollPos = window.scrollY;
+                const windowHeight = window.innerHeight;
+                const newSlide = Math.round(scrollPos / windowHeight);
+                
+                if (newSlide !== this.currentSlide) {
+                    this.currentSlide = newSlide;
+                    
+                    document.querySelectorAll('.nav-dot').forEach((dot, i) => {
+                        dot.classList.toggle('active', i === this.currentSlide);
+                    });
+
+                    const progress = ((this.currentSlide + 1) / this.slides.length) * 100;
+                    this.progressBar.style.width = progress + '%';
+                }
+            }
+
+            observeSlides() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                this.slides.forEach(slide => observer.observe(slide));
+
+                window.addEventListener('scroll', () => this.updateSlide(), { passive: true });
+            }
+        }
+
+        new SlidePresentation();
+    </script>
+</body>
+</html>
